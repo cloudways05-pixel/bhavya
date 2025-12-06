@@ -1,0 +1,25 @@
+Deployment Checklist
+
+- Set `apps/web` env:
+  - `NEXT_PUBLIC_API_URL` = `https://api.yourdomain.com`
+  - `NEXT_PUBLIC_WS_URL` = `wss://api.yourdomain.com/chat`
+- Set `apps/api` env:
+  - `CORS_ORIGIN` = `https://app.yourdomain.com` (comma-separated for multiple)
+  - `WEB_URL` = `https://app.yourdomain.com`
+  - `PORT` as needed (defaults to `4000`)
+- Avoid mixed content:
+  - Serve the API over HTTPS when the web runs on HTTPS.
+- API routes:
+  - `POST /auth/login/password`, `POST /auth/otp/send`, `POST /auth/otp/verify` (apps/api/src/modules/auth.controller.ts)
+  - Health: `GET /health` and readiness `GET /ready`
+- Web configuration:
+  - `API_URL` comes from `NEXT_PUBLIC_API_URL` (apps/web/lib/api.ts)
+  - If `API_URL` is empty on non-localhost, requests to `/auth/*` will fail.
+- CORS:
+  - API allows origins from `CORS_ORIGIN` (apps/api/src/main.ts)
+- Optional reverse proxy examples:
+  - Nginx: proxy `/auth/*` to `http://localhost:4000`
+  - Vercel `vercel.json` rewrites: `{ "source": "/auth/(.*)", "destination": "https://api.yourdomain.com/auth/$1" }`
+- Re-test after deployment:
+  - Confirm browser requests succeed and no CORS/mixed-content errors appear.
+  - Verify health endpoints respond with `{ status: "ok" }`.
